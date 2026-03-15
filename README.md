@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="RouterOS Release Bot" width="200">
+</p>
+
 # MikroTik RouterOS Release Notifier
 
 > 🔔 **Live updates are published to [@mikrotik_releases](https://t.me/mikrotik_releases)** — subscribe to get notified about new RouterOS versions!
