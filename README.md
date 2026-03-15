@@ -1,0 +1,100 @@
+# MikroTik RouterOS Release Notifier
+
+> 🔔 **Live updates are published to [@mikrotik_releases](https://t.me/mikrotik_releases)** — subscribe to get notified about new RouterOS versions!
+
+Monitors MikroTik RouterOS releases and sends notifications with release notes to a Telegram channel.
+
+Tracks both **Stable** and **Long-term** release channels.
+
+## Features
+
+- Checks for new RouterOS versions periodically
+- Fetches and formats release notes (changelog)
+- Sends nicely formatted messages to Telegram
+- Tracks both Stable and Long-term channels independently
+- Handles Telegram message length limits gracefully
+- Docker-ready for easy deployment
+
+## Example Notification
+
+```
+🟢 RouterOS Stable 7.22
+
+What's new in 7.22 (2026-Mar-09 10:38):
+
+*) bgp - added BGP unnumbered support;
+*) bridge - added MLAG support per bridge interface;
+*) console - added :continue and :break commands;
+...
+
+🔗 Download | Full Changelog
+```
+
+## Quick Start
+
+### Prerequisites
+
+1. Create a Telegram bot via [@BotFather](https://t.me/BotFather) and copy the token
+2. Create a Telegram channel and add the bot as an administrator
+3. Get the channel ID (forward a message from the channel to [@userinfobot](https://t.me/userinfobot))
+
+### Configuration
+
+```bash
+cp .env.example .env
+# Edit .env with your Telegram credentials
+```
+
+### Run with Docker (recommended)
+
+```bash
+docker compose up -d
+```
+
+Check logs:
+
+```bash
+docker compose logs -f
+```
+
+### Run directly
+
+```bash
+pip install -r requirements.txt
+python check_ros_update.py
+```
+
+### CLI Options
+
+| Flag | Description |
+|------|-------------|
+| `--dry-run` | Print messages to stdout instead of sending to Telegram |
+| `--once` | Run a single check and exit (no continuous loop) |
+
+### Dry run (test without sending)
+
+```bash
+python check_ros_update.py --dry-run
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `TELEGRAM_BOT_TOKEN` | Telegram Bot API token | (required) |
+| `TELEGRAM_CHAT_ID` | Target channel/chat ID | (required) |
+| `CHECK_INTERVAL_MINUTES` | Check interval in minutes | `60` |
+| `DATA_DIR` | Directory for state persistence | `.` |
+
+## How It Works
+
+1. Fetches the latest version number from MikroTik's servers
+2. Compares with the previously seen version (stored in `last_versions.json`)
+3. If a new version is detected, fetches the CHANGELOG
+4. Extracts release notes only for the new version
+5. Formats and sends a Telegram message
+6. Saves the new version to prevent duplicate notifications
+
+## License
+
+MIT
