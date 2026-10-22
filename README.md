@@ -89,6 +89,30 @@ python check_ros_update.py --dry-run
 | `TELEGRAM_CHAT_ID` | Target channel/chat ID | (required) |
 | `CHECK_INTERVAL_MINUTES` | Check interval in minutes | `60` |
 | `DATA_DIR` | Directory for state persistence | `.` |
+| `ZABBIX_BOT_TOKEN` | Zabbix bot token for `update.sh` reports | (optional) |
+| `ZABBIX_CHAT_ID` | Private chat for `update.sh` reports | (optional) |
+
+## Tests
+
+Unit tests use only the standard library, so they run inside the bot image:
+
+```bash
+docker run --rm -v ./tests:/app/tests:ro routeros-release-bot-mikrotik-notify python -m unittest discover -s tests
+```
+
+Set `RUN_LIVE_TESTS=1` to also check the real MikroTik endpoints.
+
+## Updating
+
+`update.sh` keeps everything current: the base image (`python:3-alpine`, latest stable Python 3), Python dependencies and local code changes. It rebuilds only when something changed, runs the tests against the new image and restarts the bot only if they pass; if the bot crashes after the restart, the previous image is restored.
+
+```bash
+./update.sh          # update if needed
+./update.sh --check  # only show what is outdated
+./update.sh --force  # rebuild anyway
+```
+
+Reports and errors are sent by the Zabbix bot to `ZABBIX_CHAT_ID` (a private chat, not the release channel).
 
 ## How It Works
 
